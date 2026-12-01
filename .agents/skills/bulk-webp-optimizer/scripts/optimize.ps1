@@ -9,6 +9,8 @@ param(
     [switch]$Config,
     [switch]$SaveConfig,
     [switch]$ResetConfig,
+    [switch]$Estimate,
+    [switch]$Yes,
     [switch]$Help
 )
 
@@ -90,7 +92,8 @@ function Show-Config($cfg) {
 if ($Help) {
     Write-Output @"
 Bulk WebP Optimizer - Commands & Options
-  Convert : optimize.ps1 -Source <folder> [-Output <folder>] [-Quality 0..100] [-Lossless] [-Width <px>]
+  Convert : optimize.ps1 -Source <folder> [-Output <folder>] [-Quality 0..100] [-Lossless] [-Width <px>] [-Yes]
+  Estimate: optimize.ps1 -Source <folder> -Estimate
   Status  : optimize.ps1 -Status
   Config  : optimize.ps1 -Config
   Save    : optimize.ps1 -SaveConfig [-Quality 0..100] [-Output <folder>] [-Lossless:`$true|`$false] [-Width <px>]
@@ -166,15 +169,78 @@ if (-not $effOutput) { $effOutput = Join-Path $sourceFull 'optimized' }
 $outFull = [IO.Path]::GetFullPath($effOutput).TrimEnd('\', '/')
 
 $exts = @('.jpg', '.jpeg', '.png')
-$files = Get-ChildItem -LiteralPath $sourceFull -Recurse -File | Where-Object {
+$files = @(Get-ChildItem -LiteralPath $sourceFull -Recurse -File | Where-Object {
     $dir = [IO.Path]::GetFullPath($_.DirectoryName).TrimEnd('\', '/')
     $inOutput = ($dir -eq $outFull) -or $dir.StartsWith($outFull + [IO.Path]::DirectorySeparatorChar, [StringComparison]::OrdinalIgnoreCase)
     (-not $inOutput) -and ($exts -contains $_.Extension.ToLowerInvariant())
-}
+})
 
-if (-not $files -or $files.Count -eq 0) {
+if ($files.Count -eq 0) {
     Write-Output "No JPG, JPEG, or PNG images found in: $sourceFull"
     exit 0
+}
+
+function Format-Bytes([long]$b) {
+    if ($b -ge 1MB) { return ("{0:N2} MB" -f ($b / 1MB)) }
+    return ("{0:N1} KB" -f ($b / 1KB))
+}
+
+function Invoke-Cwebp([string]$inPath, [string]$outPath) {
+    $cwebpArgs = @('-q', $effQuality, '-quiet')
+    if ($effLossless) { $cwebpArgs += '-lossless' }
+    if ($effWidth -gt 0) { $cwebpArgs += @('-resize', $effWidth, 0) }
+    $cwebpArgs += @($inPath, '-o', $outPath)
+
+    $prevEap = $ErrorActionPreference
+    $ErrorActionPreference = 'Continue'
+    & $cwebp @cwebpArgs 2>$null
+    $code = $LASTEXITCODE
+    $ErrorActionPreference = $prevEap
+    return ($code -eq 0 -and (Test-Path -LiteralPath $outPath))
+}
+
+if ($Estimate -or -not $Yes) {
+    $jpgs = @($files | Where-Object { $_.Extension.ToLowerInvariant() -ne '.png' })
+    $pngs = @($files | Where-Object { $_.Extension.ToLowerInvariant() -eq '.png' })
+    [long]$totalBytes = ($files | Measure-Object -Property Length -Sum).Sum
+    [double]$estOutBytes = 0
+
+    foreach ($group in @(
+        @{ items = $jpgs; fallback = 0.65 },
+        @{ items = $pngs; fallback = 0.25 }
+    )) {
+        if ($group.items.Count -eq 0) { continue }
+        [long]$grpBytes = ($group.items | Measure-Object -Property Length -Sum).Sum
+        $sorted = @($group.items | Sort-Object Length)
+        $sample = $sorted[[int]($sorted.Count / 2)]
+        $tmpWebp = Join-Path $env:TEMP ('est_' + [guid]::NewGuid().ToString('N') + '.webp')
+        $ratio = $group.fallback
+        try {
+            if ((Invoke-Cwebp $sample.FullName $tmpWebp) -and $sample.Length -gt 0) {
+                $ratio = (Get-Item -LiteralPath $tmpWebp).Length / [double]$sample.Length
+            }
+        } finally {
+            Remove-Item -LiteralPath $tmpWebp -Force -ErrorAction SilentlyContinue
+        }
+        $estOutBytes += ($grpBytes * $ratio)
+    }
+
+    $estOutLong = [long][math]::Round($estOutBytes)
+    $estSaved = [long]($totalBytes - $estOutLong)
+    $estPct = if ($totalBytes -gt 0) { [math]::Round((1 - ($estOutBytes / $totalBytes)) * 100, 1) } else { 0 }
+    $widthLabel = if ($effWidth -gt 0) { "${effWidth}px" } else { 'original' }
+
+    Write-Output "Preview: $($files.Count) image(s) ($($jpgs.Count) JPG/JPEG, $($pngs.Count) PNG)"
+    Write-Output "Current size : $(Format-Bytes $totalBytes)"
+    Write-Output "Estimated out: ~$(Format-Bytes $estOutLong) (est. $(Format-Bytes $estSaved) / ~${estPct}% smaller)"
+    Write-Output "Settings     : Quality=$effQuality | Lossless=$effLossless | Width=$widthLabel | Output=$outFull"
+
+    if ($Estimate) { exit 0 }
+    $reply = Read-Host 'Proceed with optimization? [Y/n]'
+    if ($reply -and $reply -notmatch '^(y|yes)$') {
+        Write-Output 'Cancelled.'
+        exit 0
+    }
 }
 
 $converted = 0; $failed = 0; [long]$inBytes = 0; [long]$outBytes = 0
@@ -187,17 +253,7 @@ foreach ($f in $files) {
     New-Item -ItemType Directory -Path $targetDir -Force | Out-Null
 
     $outFile = Join-Path $targetDir ($f.BaseName + '.webp')
-    $cwebpArgs = @('-q', $effQuality, '-quiet')
-    if ($effLossless) { $cwebpArgs += '-lossless' }
-    if ($effWidth -gt 0) { $cwebpArgs += @('-resize', $effWidth, 0) }
-    $cwebpArgs += @($f.FullName, '-o', $outFile)
-
-    $prevEap = $ErrorActionPreference
-    $ErrorActionPreference = 'Continue'
-    & $cwebp @cwebpArgs 2>$null
-    $code = $LASTEXITCODE
-    $ErrorActionPreference = $prevEap
-    if ($code -eq 0 -and (Test-Path -LiteralPath $outFile)) {
+    if (Invoke-Cwebp $f.FullName $outFile) {
         $converted++
         $inBytes += $f.Length
         $outBytes += (Get-Item -LiteralPath $outFile).Length
@@ -207,11 +263,9 @@ foreach ($f in $files) {
     }
 }
 
-$inMB = [math]::Round($inBytes / 1MB, 2)
-$outMB = [math]::Round($outBytes / 1MB, 2)
 $pct = if ($inBytes -gt 0) { [math]::Round((1 - ($outBytes / $inBytes)) * 100, 1) } else { 0 }
 
 Write-Output "Converted: $converted | Failed: $failed"
-Write-Output "Size: ${inMB} MB -> ${outMB} MB (${pct}% smaller)"
+Write-Output "Size: $(Format-Bytes $inBytes) -> $(Format-Bytes $outBytes) (${pct}% smaller)"
 Write-Output "Output: $outFull"
 if ($failed -gt 0) { exit 1 }

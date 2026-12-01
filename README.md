@@ -26,7 +26,8 @@ Ask your AI in plain English, or run `optimize.ps1` directly:
 | **View Settings** | *"Show my WebP optimizer settings"* | `optimize.ps1 -Config` |
 | **Change Defaults** | *"Set WebP quality to 85 and output to D:\WebP"* | `optimize.ps1 -SaveConfig -Quality 85 -Output "D:\WebP"` |
 | **Reset Defaults** | *"Reset WebP optimizer settings"* | `optimize.ps1 -ResetConfig` |
-| **One-off Override** | *"Optimize C:\Photos at quality 90, lossless, width 1200"* | `optimize.ps1 -Source "C:\Photos" -Quality 90 -Lossless -Width 1200` |
+| **One-off Override** | *"Optimize C:\Photos at quality 90, lossless, width 1200"* | `optimize.ps1 -Source "C:\Photos" -Quality 90 -Lossless -Width 1200 -Yes` |
+| **Estimate Only** | *(Automatic before optimizing)* | `optimize.ps1 -Source "C:\Photos" -Estimate` |
 
 ---
 
