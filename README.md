@@ -2,25 +2,37 @@
 
 Convert `.jpg`, `.jpeg`, and `.png` images in any folder (and subfolders) to `.webp` (`-q 80`), keeping your exact folder structure inside `<Folder>\optimized` without touching originals.
 
-## 1. One-Time Install (Paste into Your AI Assistant)
+## 1. Install (Paste into Your AI Assistant)
 
 ```text
 Install the bulk-webp-optimizer skill globally from https://github.com/ShivaKanchiBDC/bulk-webp-optimizer
 ```
 
-## 2. Optimize Images (Paste Anytime)
+## 2. Use (Paste Anytime)
 
 ```text
 Optimize all images in C:\Users\YourName\Pictures\MyFolder
 ```
 
-Output goes to `C:\Users\YourName\Pictures\MyFolder\optimized\...` mirroring all subfolders.
+## Commands & Settings (Plain English or Script)
+
+Ask your AI in plain English, or run `optimize.ps1` directly:
+
+| Action | Ask Your AI | Script Command |
+| :--- | :--- | :--- |
+| **Setup** | *"Install bulk-webp-optimizer globally"* | `powershell -ExecutionPolicy Bypass -File .\setup.ps1` |
+| **Help** | *"Show bulk-webp-optimizer help"* | `optimize.ps1 -Help` |
+| **Status** | *"Check bulk-webp-optimizer status"* | `optimize.ps1 -Status` |
+| **View Settings** | *"Show my WebP optimizer settings"* | `optimize.ps1 -Config` |
+| **Change Defaults** | *"Set WebP quality to 85 and output to D:\WebP"* | `optimize.ps1 -SaveConfig -Quality 85 -Output "D:\WebP"` |
+| **Reset Defaults** | *"Reset WebP optimizer settings"* | `optimize.ps1 -ResetConfig` |
+| **One-off Override** | *"Optimize C:\Photos at quality 90, lossless, width 1200"* | `optimize.ps1 -Source "C:\Photos" -Quality 90 -Lossless -Width 1200` |
 
 ---
 
 ## For AI Assistants (Automated Setup)
 
-Downloads the repo, installs globally to `~/.agents/skills/bulk-webp-optimizer`, and provisions `cwebp.exe` automatically (no `git` or manual steps required):
+Downloads the repo, installs globally to `~/.agents/skills/bulk-webp-optimizer`, and provisions `cwebp.exe` automatically:
 
 ```powershell
 $p = "$env:TEMP\bwo"
@@ -30,4 +42,4 @@ powershell -ExecutionPolicy Bypass -File "$p\bulk-webp-optimizer-main\setup.ps1"
 Remove-Item "$p.zip", $p -Recurse -Force
 ```
 
-*(Pass `-Scope Workspace` to `setup.ps1` if you want a workspace-only install instead of global.)*
+*(Pass `-Scope Workspace` to `setup.ps1` for a workspace-only install instead of global.)*

@@ -1,2 +1,3 @@
 Optimizer/
 .agents/skills/*/bin/
+.agents/skills/*/config.json
