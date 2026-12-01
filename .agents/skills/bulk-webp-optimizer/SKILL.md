@@ -1,7 +1,7 @@
 ---
 name: bulk-webp-optimizer
 description: >-
-  Bulk-optimize JPG, JPEG, and PNG images to WebP (-q 80) while preserving the
+  Bulk-optimize JPG, JPEG, and PNG images to WebP (-q 90) while preserving the
   exact subfolder structure inside an `optimized` subfolder. Also supports
   checking status, help, and viewing or changing output settings (quality,
   output folder, lossless, width). Use whenever the user asks to optimize,
@@ -47,4 +47,4 @@ Let `OPT` = `<this-skill-dir>/scripts/optimize.ps1` (run with `powershell -Execu
 
 ## macOS / Linux Fallback
 
-Ensure `cwebp` is available (`brew install webp` / `apt-get install -y webp`, or fetch `libwebp` from `https://storage.googleapis.com/downloads.webmproject.org/releases/webp/`), preview image count + sample estimate + ask user to confirm, then convert `.jpg`, `.jpeg`, and `.png` recursively into `<SourceFolder>/optimized/` (skipping `optimized/`).
+Ensure `cwebp` is available (`brew install webp` / `apt-get install -y webp`, or fetch `libwebp` from `https://storage.googleapis.com/downloads.webmproject.org/releases/webp/`), preview image count + sample estimate + ask user to confirm, then convert `.jpg`, `.jpeg`, and `.png` recursively into `<SourceFolder>/optimized/` (skipping `optimized/`) with `cwebp -q 90`.

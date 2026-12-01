@@ -1,6 +1,6 @@
 # Bulk WebP Optimizer
 
-Convert `.jpg`, `.jpeg`, and `.png` images in any folder (and subfolders) to `.webp` (`-q 80`), keeping your exact folder structure inside `<Folder>\optimized` without touching originals.
+Convert `.jpg`, `.jpeg`, and `.png` images in any folder (and subfolders) to `.webp` (`-q 90`), keeping your exact folder structure inside `<Folder>\optimized` without touching originals.
 
 ## 1. Install (Paste into Your AI Assistant)
 
@@ -26,7 +26,7 @@ Ask your AI in plain English, or run `optimize.ps1` directly:
 | **View Settings** | *"Show my WebP optimizer settings"* | `optimize.ps1 -Config` |
 | **Change Defaults** | *"Set WebP quality to 85 and output to D:\WebP"* | `optimize.ps1 -SaveConfig -Quality 85 -Output "D:\WebP"` |
 | **Reset Defaults** | *"Reset WebP optimizer settings"* | `optimize.ps1 -ResetConfig` |
-| **One-off Override** | *"Optimize C:\Photos at quality 90, lossless, width 1200"* | `optimize.ps1 -Source "C:\Photos" -Quality 90 -Lossless -Width 1200 -Yes` |
+| **One-off Override** | *"Optimize C:\Photos at quality 80, lossless, width 1200"* | `optimize.ps1 -Source "C:\Photos" -Quality 80 -Lossless -Width 1200 -Yes` |
 | **Estimate Only** | *(Automatic before optimizing)* | `optimize.ps1 -Source "C:\Photos" -Estimate` |
 
 ---

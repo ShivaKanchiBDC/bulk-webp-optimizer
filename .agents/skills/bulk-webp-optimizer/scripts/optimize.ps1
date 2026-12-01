@@ -67,7 +67,7 @@ function Get-CwebpPath {
 }
 
 function Get-EffectiveConfig {
-    $cfg = [ordered]@{ quality = 80; lossless = $false; width = 0; output = '' }
+    $cfg = [ordered]@{ quality = 90; lossless = $false; width = 0; output = '' }
     if (Test-Path -LiteralPath $configPath) {
         $saved = Get-Content -LiteralPath $configPath -Raw | ConvertFrom-Json
         if ($null -ne $saved.quality) { $cfg.quality = [int]$saved.quality }
