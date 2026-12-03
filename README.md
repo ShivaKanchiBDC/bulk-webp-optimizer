@@ -2,6 +2,8 @@
 
 Convert `.jpg`, `.jpeg`, and `.png` images in any folder (and subfolders) to `.webp` (`-q 90`), keeping your exact folder structure inside `<Folder>\optimized` without touching originals.
 
+![Bulk WebP Optimizer Overview](assets/bulk-webp-optimizer-overview.jpg)
+
 ## 1. Install (Paste into Your AI Assistant)
 
 ```text
