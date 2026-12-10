@@ -2,6 +2,8 @@
 
 Convert `.jpg`, `.jpeg`, and `.png` images in any folder (and subfolders) to `.webp` (`-q 90`), keeping your exact folder structure inside `<Folder>\optimized` without touching originals.
 
+> **100% Local Processing:** All images are optimized locally on your machine using your CPU via Google's official [`cwebp`](https://developers.google.com/speed/webp/docs/cwebp) encoder—nothing is uploaded to the cloud.
+
 ![Bulk WebP Optimizer Overview](assets/bulk-webp-optimizer-overview.jpg)
 
 ## 1. Install (Paste into Your AI Assistant)
